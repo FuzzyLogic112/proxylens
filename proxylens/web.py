@@ -83,6 +83,8 @@ class _ProxyLensRequestHandler(BaseHTTPRequestHandler):
             return False
         host_val = hosts[0].strip().lower()
         allowed = {f"127.0.0.1:{wb.port}", f"localhost:{wb.port}"}
+        if wb.port == 80:
+            allowed.update({"127.0.0.1", "localhost"})
         if host_val not in allowed:
             self._send_json(403, {"error": "Forbidden: invalid Host header"})
             return False
@@ -97,6 +99,8 @@ class _ProxyLensRequestHandler(BaseHTTPRequestHandler):
                 return False
             origin_val = origins[0].strip().lower()
             allowed_origins = {f"http://127.0.0.1:{wb.port}", f"http://localhost:{wb.port}"}
+            if wb.port == 80:
+                allowed_origins.update({"http://127.0.0.1", "http://localhost"})
             if origin_val not in allowed_origins:
                 self._send_json(403, {"error": "Forbidden: foreign Origin header"})
                 return False
@@ -160,6 +164,14 @@ class _ProxyLensRequestHandler(BaseHTTPRequestHandler):
                 page,
                 extra_headers={"Content-Security-Policy": _CSP_HEADER},
             )
+            return
+
+        if route == "/favicon.ico":
+            ico_bytes = wb.get_favicon_bytes()
+            if ico_bytes:
+                self._send_bytes(200, "image/x-icon", ico_bytes)
+            else:
+                self._send_bytes(204, "image/x-icon", b"")
             return
 
         if route == "/api/report":
@@ -345,6 +357,22 @@ class ProxyLensWebServer:
                 no_direct_baseline=no_direct_baseline,
             )
             return safe_dict
+
+    def get_favicon_bytes(self) -> bytes | None:
+        import sys
+
+        candidates: list[Path] = []
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            candidates.append(Path(meipass) / "packaging" / "app.ico")
+        candidates.append(Path(__file__).resolve().parent.parent / "packaging" / "app.ico")
+        for cand in candidates:
+            if cand.is_file():
+                try:
+                    return cand.read_bytes()
+                except OSError:
+                    return None
+        return None
 
     def list_snapshots(self) -> list[dict[str, Any]]:
         return list_snapshots(self._snapshot_dir)

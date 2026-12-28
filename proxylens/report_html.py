@@ -474,44 +474,52 @@ def _render_l5(l5: dict[str, Any] | None) -> str:
 _REPORT_CSS = """
 :root {
   color-scheme: light;
-  --bg: #f4f6f9;
-  --surface: #ffffff;
-  --border: #e2e8f0;
-  --ink: #0f172a;
-  --muted: #475569;
-  --accent: #1d4ed8;
-  --ok-bg: #f0fdf4; --ok-ink: #15803d; --ok-bd: #bbf7d0;
-  --warn-bg: #fffbeb; --warn-ink: #b45309; --warn-bd: #fde68a;
-  --err-bg: #fef2f2; --err-ink: #b91c1c; --err-bd: #fecaca;
-  --info-bg: #eff6ff; --info-ink: #1d4ed8; --info-bd: #bfdbfe;
-  --mut-bg: #f1f5f9; --mut-ink: #475569; --mut-bd: #cbd5e1;
+  --bg: #ebf1f8;
+  --mist-1: rgba(210, 227, 248, 0.85);
+  --mist-2: rgba(0, 113, 227, 0.09);
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-strong: rgba(255, 255, 255, 0.94);
+  --border: rgba(15, 32, 56, 0.09);
+  --specular: rgba(255, 255, 255, 0.92);
+  --ink: #111c2a;
+  --muted: #5a6c82;
+  --accent: #0071e3;
+  --ok-bg: rgba(21, 115, 71, 0.10); --ok-ink: #157347; --ok-bd: rgba(21, 115, 71, 0.28);
+  --warn-bg: rgba(217, 119, 6, 0.11); --warn-ink: #a16207; --warn-bd: rgba(217, 119, 6, 0.30);
+  --err-bg: rgba(180, 35, 24, 0.10); --err-ink: #b42318; --err-bd: rgba(180, 35, 24, 0.28);
+  --info-bg: rgba(0, 113, 227, 0.10); --info-ink: #0071e3; --info-bd: rgba(0, 113, 227, 0.26);
+  --mut-bg: rgba(100, 116, 139, 0.10); --mut-ink: #5a6c82; --mut-bd: rgba(100, 116, 139, 0.24);
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(920px 560px at 14% 8%, var(--mist-1), transparent 68%),
+    radial-gradient(760px 520px at 88% 16%, var(--mist-2), transparent 64%),
+    var(--bg);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
   font-size: 14px;
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 .mono {
-  font-family: "Cascadia Code", "Consolas", "SFMono-Regular", Menlo, monospace;
+  font-family: "SF Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 .wrap {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 24px 18px 40px;
+  padding: 26px 18px 44px;
 }
 .hero {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-  color: #f8fafc;
-  border-radius: 14px;
+  background: linear-gradient(135deg, #0071e3 0%, #0b4da2 100%);
+  color: #ffffff;
+  border-radius: 16px;
   padding: 22px 24px;
   margin-bottom: 18px;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 14px 34px rgba(0, 113, 227, 0.20);
 }
 .hero-top {
   display: flex;
@@ -524,7 +532,7 @@ body {
 .hero h1 {
   margin: 0;
   font-size: 22px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .hero-badges {
   display: flex;
@@ -538,31 +546,33 @@ body {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: #ffffff;
 }
-.tier-badge.share { background: rgba(16, 185, 129, 0.25); border-color: rgba(167, 243, 208, 0.55); }
+.tier-badge.share { background: rgba(16, 185, 129, 0.28); border-color: rgba(167, 243, 208, 0.62); }
 .hero-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 10px;
 }
 .hero-stat {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 11px;
   padding: 9px 12px;
 }
-.hero-stat .k { font-size: 11.5px; color: #cbd5e1; }
+.hero-stat .k { font-size: 11.5px; color: rgba(255, 255, 255, 0.80); }
 .hero-stat .v { font-size: 14px; font-weight: 600; margin-top: 2px; word-break: break-word; }
 .card {
   background: var(--surface);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 18px 20px;
   margin-bottom: 16px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: inset 0 1px 0 var(--specular), 0 10px 30px rgba(15, 32, 56, 0.06);
   break-inside: avoid;
 }
 .section-head {

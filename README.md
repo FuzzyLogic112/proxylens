@@ -32,11 +32,21 @@
 
 ## 快速开始
 
-### 1. 双击启动本地 Web 体检台
+### 1. 免安装桌面版（推荐 · 无需 Python 环境）
 
-直接双击仓库根目录的 `启动体检台.bat`，会自动启动仅限 `127.0.0.1` 访问的本地体检台并在浏览器打开界面。
+前往 [GitHub Releases](https://github.com/FuzzyLogic112/proxylens/releases) 下载 Windows x64 安装版或绿色便携版：
 
-### 2. CLI 常用命令
+- **标准安装版**：`ProxyLens-v1.0.0-Windows-x64-Setup.exe`（免管理员权限，支持桌面快捷方式与干净卸载）
+- **绿色便携压缩包**：`ProxyLens-v1.0.0-Windows-x64-Portable.zip`（解压后双击 `ProxyLens.exe` 秒开）
+- **单文件免安装版**：`ProxyLens-v1.0.0-Windows-x64-Standalone.exe`（单文件随身急救）
+
+无参双击运行将自动启动仅限 `127.0.0.1` 的 **苹果丝滑冰雾 6 主题工坊**（丝滑冰雾 / 原色钛金属 / 松针青雾 / 暖瓷薄雾 / 星夜深空 / 深空钛黑，支持磨砂透明度/模糊度/圆角实时调节与持久化），并优先通过 Edge/Chrome `--app` 以独立桌面窗口打开；传入 `check` / `layers` / `mcp` 等子命令时自动透传 CLI。
+
+### 2. 源码双击启动本地体检台
+
+直接双击仓库根目录的 `启动体检台.bat`，会自动启动本地桌面体检台与控制窗。
+
+### 3. CLI 常用命令
 
 ```powershell
 # 完整诊断（L1–L5，彩色中文终端输出）
