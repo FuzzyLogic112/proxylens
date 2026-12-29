@@ -8,6 +8,7 @@ import ctypes
 from dataclasses import dataclass
 import locale
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -90,20 +91,28 @@ class WindowsSystemAdapter(SystemAdapter):
         """Decode Windows command or file output cleanly across UTF-8 and CP936/locale encodings."""
         if not data:
             return ""
-        preferred = locale.getpreferredencoding(False) or "cp936"
-        candidates: list[str] = ["utf-8-sig"]
-        if preferred.lower() not in {"utf-8", "utf8", "utf-8-sig"}:
-            candidates.append(preferred)
-        if not any(enc.lower() in {"cp936", "gbk", "gb18030"} for enc in candidates):
-            candidates.append("cp936")
+        try:
+            return data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            pass
 
-        for encoding in candidates:
+        preferred = locale.getpreferredencoding(False) or "cp936"
+        try:
+            local_text = data.decode(preferred)
+        except (UnicodeDecodeError, LookupError):
+            return data.decode("cp936", errors="replace")
+
+        # Single-byte code pages (notably cp1252 and cp437) can silently
+        # accept GBK. Preserve successful multibyte decoding and isolated
+        # accents such as the é in "réseau" when looking for Chinese output.
+        if len(local_text) == len(data) and re.search(rb"[\x80-\xff]{2}", data):
             try:
-                return data.decode(encoding)
-            except (UnicodeDecodeError, LookupError):
-                continue
-        fallback = preferred if preferred.lower() not in {"ascii"} else "cp936"
-        return data.decode(fallback, errors="replace")
+                chinese = data.decode("cp936")
+            except UnicodeDecodeError:
+                return local_text
+            if re.search(r"[\u4e00-\u9fff]", chinese):
+                return chinese
+        return local_text
 
     def platform_name(self) -> str:
         return sys.platform

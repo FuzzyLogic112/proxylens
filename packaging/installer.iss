@@ -1,6 +1,6 @@
-; ProxyLens Windows Installer (Inno Setup 6)
+﻿; ProxyLens Windows Installer (Inno Setup 6)
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 
 #define MyAppName "ProxyLens"

@@ -528,6 +528,39 @@ class TestSanitize(unittest.TestCase):
         self.assertEqual(res.stdout, "ok")
         self.assertEqual(mocked_run.call_args.kwargs.get("stdin"), subprocess.DEVNULL)
 
+    def test_cp936_output_on_non_chinese_windows(self) -> None:
+        adapter = WindowsSystemAdapter()
+        msg = "当前 WinHTTP 代理服务器设置"
+        err = "连接失败"
+        args = ["netsh", "winhttp", "show", "proxy"]
+        for preferred in ("cp1252", "cp437", "utf-8", "gbk"):
+            with self.subTest(preferred=preferred), mock.patch(
+                "proxylens.sysadapter.locale.getpreferredencoding", return_value=preferred
+            ), mock.patch("proxylens.sysadapter.subprocess.run") as run:
+                run.return_value = subprocess.CompletedProcess(
+                    args, 1, msg.encode("cp936"), err.encode("utf-8-sig")
+                )
+                result = adapter.run_command(args)
+                self.assertEqual((result.stdout, result.stderr), (msg, err))
+                run.side_effect = subprocess.TimeoutExpired(
+                    args, 1, output=msg.encode("utf-8"), stderr=err.encode("cp936")
+                )
+                result = adapter.run_command(args)
+                self.assertTrue(result.timed_out)
+                self.assertEqual((result.stdout, result.stderr), (msg, err))
+
+    def test_windows_decode_preserves_local_text_and_handles_bad_input(self) -> None:
+        decode = WindowsSystemAdapter.decode_bytes
+        with mock.patch("proxylens.sysadapter.locale.getpreferredencoding", return_value="cp1252"):
+            self.assertEqual(decode(b""), "")
+            for text in ("Café", "réseau", "proxy – actif"):
+                self.assertEqual(decode(text.encode("cp1252")), text)
+            self.assertEqual(decode("中文".encode("cp936")), "中文")
+        with mock.patch("proxylens.sysadapter.locale.getpreferredencoding", return_value="cp932"):
+            self.assertEqual(decode("接続設定".encode("cp932")), "接続設定")
+        with mock.patch("proxylens.sysadapter.locale.getpreferredencoding", return_value="unknown"):
+            self.assertEqual(decode(b"\xff"), "\ufffd")
+
     def test_windows_system_adapter_command_timeout_and_cp936_decode(self) -> None:
         adapter = WindowsSystemAdapter()
         self.assertIsInstance(adapter, SystemAdapter)
